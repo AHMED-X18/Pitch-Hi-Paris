@@ -1,0 +1,79 @@
+/* 1u = 1% of a 16:9 stage: everything scales together, as on a projected slide. */
+:root { --u: min(1vw, 1.7778vh); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { font-family: var(--font-mona), system-ui, sans-serif; background: #141f5c; }
+
+/* Four temperatures */
+.mood-night { --bg: #141f5c; --ink: #ffffff; --soft: #c3ccf6; --hot: #ff7c9b; }
+.mood-ice { --bg: #e1e8f8; --ink: #141f5c; --soft: #44508a; --hot: #c70f3b; }
+.mood-blush { --bg: #fbe2e2; --ink: #141f5c; --soft: #5a4a74; --hot: #c70f3b; }
+.mood-red { --bg: #c20d38; --ink: #ffffff; --soft: #ffdbe3; --hot: #ffffff; }
+
+.stage { position: fixed; inset: 0; background: var(--bg); color: var(--ink); transition: background-color 1.2s ease; user-select: none; }
+.stage.idle { cursor: none; }
+
+.text { position: absolute; left: calc(5 * var(--u)); top: 50%; width: calc(42.5 * var(--u)); transform: translateY(-50%); }
+@media (min-aspect-ratio: 16/9) { .text { left: 5vw; } }
+
+/* The headline widens as the deck heats up, like a voice being raised */
+.title { font-size: calc(4.1 * var(--u)); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; animation: speak 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.title-1 { --wdth: 88; --wght: 600; }
+.title-2 { --wdth: 96; --wght: 650; }
+.title-3 { --wdth: 106; --wght: 750; }
+.title-4 { --wdth: 118; --wght: 850; }
+.title { font-variation-settings: "wdth" var(--wdth), "wght" var(--wght); }
+@keyframes speak { from { opacity: 0; font-variation-settings: "wdth" 75, "wght" 300; } to { opacity: 1; font-variation-settings: "wdth" var(--wdth), "wght" var(--wght); } }
+
+.label { margin-top: calc(2 * var(--u)); font-size: calc(1.75 * var(--u)); font-weight: 600; color: var(--hot); animation: appear 0.6s 0.35s both; }
+@keyframes appear { from { opacity: 0; } }
+
+.text ul { list-style: none; margin-top: calc(1.1 * var(--u)); }
+.text li { position: relative; padding-left: calc(2.2 * var(--u)); margin-bottom: calc(1.15 * var(--u)); font-size: calc(1.62 * var(--u)); line-height: 1.36; }
+.text li > span { display: block; opacity: 0; transform: translateX(calc(1.4 * var(--u))); transition: opacity 0.45s, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.text li.on > span { opacity: 1; transform: none; }
+.text li b { font-weight: 700; }
+/* Each bullet is one of the seats */
+.text li::before { content: ""; position: absolute; left: 0; top: 0.36em; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--ink); scale: 0; transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.4s; }
+.text li.on::before { scale: 0.62; }
+.text li.now::before { scale: 1; background: var(--hot); }
+sup { font-size: 0.75em; line-height: 0; vertical-align: 0.25em; font-weight: 600; }
+.text sup { color: var(--hot); }
+
+footer { position: absolute; left: calc(5 * var(--u)); right: calc(5 * var(--u)); bottom: calc(2 * var(--u)); display: flex; gap: calc(2.5 * var(--u)); font-size: calc(1.15 * var(--u)); color: var(--soft); }
+.hint { color: var(--ink); animation: appear 0.8s 1.6s both; }
+
+.lang { position: absolute; top: calc(1.6 * var(--u)); right: calc(2.4 * var(--u)); display: flex; gap: calc(0.4 * var(--u)); transition: opacity 0.4s; }
+.lang button { all: unset; cursor: pointer; padding: calc(0.5 * var(--u)) calc(0.9 * var(--u)); border-radius: 99px; font-size: max(13px, calc(1.1 * var(--u))); color: var(--soft); }
+.lang button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.lang button:hover { color: var(--ink); }
+.lang button:focus-visible { outline: 2px solid var(--ink); }
+.idle .lang:not(:focus-within) { opacity: 0; }
+
+.chamber, .chamber canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chamber { pointer-events: none; overflow: hidden; }
+.line, .mark { position: absolute; left: 0; top: 0; transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), width 1.2s cubic-bezier(0.65, 0, 0.35, 1); animation: appear 0.6s 0.7s both; }
+.line { height: 1px; background: color-mix(in srgb, var(--ink) 45%, transparent); transform-origin: 0 0; }
+.line-thick { height: 2px; background: var(--ink); margin-top: -1px; }
+.mark { font-size: calc(1.4 * var(--u)); line-height: 1.15; }
+.mark > span { position: absolute; white-space: nowrap; }
+.mark-left { left: 0; transform: translateY(-50%); }
+.mark-center { left: 0; transform: translate(-50%, -50%); text-align: center; }
+.mark-right { right: 0; transform: translateY(-50%); text-align: right; }
+.mark-strong { font-weight: 750; }
+.mark-small { font-size: calc(1.2 * var(--u)); color: var(--soft); }
+
+/* Phones held upright: the chamber above, the text below */
+@media (max-aspect-ratio: 1/1) {
+  :root { --u: min(2.1739vw, 1.25vh); }
+  .text { left: 6vw; width: 88vw; top: 43vh; transform: none; }
+  .title { font-size: calc(3.3 * var(--u)); }
+  .label { margin-top: calc(1 * var(--u)); }
+  .text li { font-size: calc(1.72 * var(--u)); margin-bottom: calc(0.9 * var(--u)); }
+  .mark { font-size: calc(1.35 * var(--u)); }
+  .mark-small { font-size: calc(1.2 * var(--u)); }
+  footer { left: 6vw; flex-wrap: wrap; row-gap: 0; font-size: calc(1.35 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+.mark-big { font-size: calc(2.1 * var(--u)); font-weight: 750; }
