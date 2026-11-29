@@ -1,9 +1,10 @@
-# Parliament is heating up. On which topics?
+# When does anger become a climate?
 
-Four-slide animated pitch for Hi!ckathon #7 (AI & Democracy), task 1 and task 2, track 1.
-English first, French with the **L** key, the top-right switch, or `?lang=fr`.
+Team 5, Hi!ckathon #7 (AI & Democracy). Four-slide animated pitch, English first, French with **L** or `?lang=fr`.
 
-Pitch animé en quatre diapositives. Anglais par défaut, français avec la touche **L** ou `?lang=fr`.
+**Question.** How can we spot the moment when anger stops being tied to a topic and becomes a lasting political climate?
+
+**Problématique.** Comment repérer le moment où la colère cesse d'être attachée à un sujet pour devenir un climat politique durable ?
 
 ## Run / Lancer
 
@@ -24,29 +25,27 @@ npm run build && npm start     # present / présenter (no internet needed / sans
 | F, F5, or the button / ou le bouton | full screen / plein écran |
 | L | English / Français |
 
-On a phone, tap or swipe. `#/3` opens slide 3, `#/3.2` opens it at its second bullet.
+On a phone, tap or swipe. `#/3` opens slide 3, `#/3.3` opens the map of themes by half-year: point at a cell to read it.
 
-## Replace the simulated figures / Remplacer les chiffres simulés
+## Content / Contenu
 
-Everything is in **`src/data/pitch.ts`**.
+Every result comes from the Team 5 paper and White Book (version 6, 29 November 2026). Nothing is simulated.
+Figures 1 and 2 were read from the vector PDF. If the paper changes, update:
 
-1. In the texts, `{{0.186}}` is simulated and shown with a `*`. Write the real value without braces.
-2. At the bottom of the file, replace `topics` and `models` with your numbers.
-3. Set `figuresAreSimulated` to `false`. The footnote disappears.
+1. **`src/data/figures.ts`**: the numbers behind the charts.
+2. **`src/data/pitch.ts`**: the texts, in both languages.
 
-The 27% to 40% figure is real (opening ceremony). The views labelled "Illustration of the method"
-(valence, scores, expected, excess) are drawn from random numbers and are not results.
-
-## Deploy / Déployer
-
-Vercel: import the folder. GitHub Pages: `NEXT_PUBLIC_BASE_PATH=/repo-name npm run build`, publish `out/` with an empty `out/.nojekyll`.
+Drawings labelled "Illustration, not a result" explain the method and carry no data.
+The paper measures a lexical signal close to anger: never write that anger itself was measured.
 
 ## Files / Fichiers
 
 ```
-src/data/pitch.ts             all texts (en, fr) and figures
-src/components/Pitch.tsx      navigation, bullets, language
-src/components/Chamber.tsx    animation of the 560 seats
-src/components/formations.ts  where the seats stand for each bullet
-src/app/globals.css           colours and type
+src/data/pitch.ts             texts (en, fr) and sources
+src/data/figures.ts           numbers behind the charts
+src/components/Pitch.tsx      navigation, bullets, language, full screen
+src/components/Visual.tsx     one explanatory drawing per bullet
+src/app/globals.css           colours, type, responsive layouts
 ```
+
+Built for the Hi! PARIS Hi!ckathon #7. Official repository: TO ADD (the student guide asks for this mention).

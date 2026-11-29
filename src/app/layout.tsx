@@ -5,8 +5,8 @@ import "./globals.css";
 const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona" });
 
 export const metadata: Metadata = {
-  title: "Parliament is heating up. On which topics?",
-  description: "Hi!ckathon #7, AI and democracy: where emotionality rises in parliamentary speeches, beyond what the topic alone explains.",
+  title: "When does anger become a climate? Team 5, Hi!ckathon #7",
+  description: "How to spot the moment anger stops being tied to a topic and becomes a lasting political climate: a public rule, fixed in advance and open to challenge.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#141f5c" };
 

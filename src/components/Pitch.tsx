@@ -1,16 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Chamber } from "@/components/Chamber";
-import { figuresAreSimulated, slides, team, ui, type Lang, type View } from "@/data/pitch";
+import { Visual } from "@/components/Visual";
+import { slides, team, ui, type Lang } from "@/data/pitch";
 
-/** The room warms up from one slide to the next. */
-const MOODS = [
-  { name: "night", palette: { dot: "#7f90e0", hot: "#ff5c82", cool: "#8ff0e0" } },
-  { name: "ice", palette: { dot: "#4456b0", hot: "#d8123f", cool: "#0f8f86" } },
-  { name: "blush", palette: { dot: "#7a80b4", hot: "#d8123f", cool: "#0f8f86" } },
-  { name: "red", palette: { dot: "#f0839b", hot: "#ffffff", cool: "#ffd5de" } },
-];
-const CHARTS: View[] = ["errors", "level", "trend", "intervals", "rising", "topics"];
+/** The background warms up from one slide to the next (colours in globals.css). */
+const MOODS = ["night", "ice", "blush", "red"];
 
 /* Full screen. Phones that do not allow it (iPhone) simply do not get the button. */
 const onFullChange = (cb: () => void) => { document.addEventListener("fullscreenchange", cb); return () => document.removeEventListener("fullscreenchange", cb); };
@@ -20,11 +14,11 @@ const toggleFull = () => {
 };
 const never = () => () => {};
 
-/** **bold** and {{simulated}} */
+/** **bold** */
 function Rich({ text }: { text: string }) {
-  // French typography: no line break before % : ; ? !
-  return text.replace(/ ([%:;?!])/g, "\u00a0$1").split(/(\*\*.+?\*\*|\{\{.+?\}\})/g).map((p, i) =>
-    p.startsWith("**") ? <b key={i}>{p.slice(2, -2)}</b> : p.startsWith("{{") ? <span key={i}>{p.slice(2, -2)}<sup>*</sup></span> : p,
+  // French typography: no line break before % : ; ? !, nor inside « cesse-t-elle »
+  return text.replace(/ ([%:;?!])/g, "\u00a0$1").replace(/-t-/g, "\u2060-\u2060t\u2060-\u2060").split(/(\*\*.+?\*\*)/g).map((p, i) =>
+    p.startsWith("**") ? <b key={i}>{p.slice(2, -2)}</b> : p,
   );
 }
 
@@ -109,13 +103,11 @@ export function Pitch() {
     return () => { ro.disconnect(); el.removeEventListener("scroll", edge); };
   }, [s, b, lang]);
 
-  const shown = [slide.title[lang], ...slide.bullets.slice(0, b).map((x) => x.text[lang])].join(" ");
-  const simulated = shown.includes("{{") || (figuresAreSimulated && CHARTS.includes(view));
-
+  const source = b > 0 ? slide.bullets[b - 1].source?.[lang] : undefined;
   return (
     <main
-      className={`stage mood-${mood.name} ${idle ? "idle" : ""} ${full ? "full" : ""}`}
-      onClick={(e) => { if (!(e.target as HTMLElement).closest("button") && !window.getSelection()?.toString()) next(); }}
+      className={`stage mood-${mood} ${idle ? "idle" : ""} ${full ? "full" : ""}`}
+      onClick={(e) => { if (!(e.target as HTMLElement).closest("button, .grid-area") && !window.getSelection()?.toString()) next(); }}
       onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={(e) => {
         const a = touch.current, c = e.changedTouches[0];
@@ -123,7 +115,7 @@ export function Pitch() {
         if (c.clientX < a.x) next(); else prev();
       }}
     >
-      <Chamber view={view} palette={mood.palette} lang={lang} />
+      <Visual view={view} lang={lang} />
       <section key={s} ref={text} className="text" aria-label={`${s + 1} / ${slides.length}`}>
         <h1 className={`title title-${s + 1}`}><Rich text={slide.title[lang]} /></h1>
         <h2 className="label">{slide.label[lang]}</h2>
@@ -136,7 +128,7 @@ export function Pitch() {
       <footer>
         {(s === 0 || s === slides.length - 1) && <p className="team">{team[lang]}</p>}
         {s === 0 && b === 0 && !moved && <p className="hint"><span className="with-mouse">{ui.start[lang]}</span><span className="with-touch">{ui.tap[lang]}</span></p>}
-        {simulated && <p>{ui.simulated[lang]}</p>}
+        {source && <p>Source{lang === "fr" ? " : " : ": "}{source}</p>}
       </footer>
       <div className="tools">
         <div role="group" aria-label="Language / Langue">
