@@ -8,6 +8,21 @@ const SPREAD = 450; // the dots do not all leave at once
 const copy = (d: Target): Target => ({ ...d, c: [...d.c] });
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+/** Same three layouts as globals.css: stacked, short (phone on its side) and wide. */
+function place(w: number, h: number): Box {
+  const smallest = w > h && w < 640 ? 7.5 : 8.4; // labels stay at 10px or more, 9px on the smallest phones held sideways
+  if (h >= w) {
+    const u = Math.max(smallest, Math.min(w / 46, h / 80));
+    const top = Math.max(48, 5.5 * u);
+    return { x: w * 0.06, y: top, w: w * 0.88, h: h * 0.43 - top - u, u, left: 6, right: w - 6 };
+  }
+  const u = Math.max(smallest, Math.min(w / 100, h / 56.25));
+  if (h <= 500) return { x: w * 0.54, y: 46, w: w * 0.43, h: h - 46 - 26, u, left: w * 0.515, right: w - 6 };
+  const top = Math.max(52, 5.2 * u);
+  const height = Math.min(46 * u, h - 2 * top);
+  return { x: w * 0.51, y: (h - height) / 2, w: w * 0.45, h: height, u, left: w * 0.495, right: w - 8 };
+}
+
 type Live = { from: Target[]; to: Target[]; start: number; now: Target[] };
 
 /** The 560 seats, drawn on a canvas, with their labels and axes laid on top. */
@@ -28,10 +43,8 @@ export function Chamber({ view, palette, lang }: { view: View; palette: Palette;
   const scene = useMemo(() => {
     if (!size) return null;
     const { w, h } = size;
-    const portrait = h > w;
-    const u = portrait ? Math.min(w / 46, h / 80) : Math.min(w / 100, h / 56.25);
-    const box: Box = portrait ? { x: w * 0.06, y: h * 0.05, w: w * 0.88, h: h * 0.36, u } : { x: w * 0.5, y: h / 2 - 23 * u, w: w * 0.46, h: 46 * u, u };
-    return { ...buildScene(view, box, palette, lang), u, w, h };
+    const box = place(w, h);
+    return { ...buildScene(view, box, palette, lang), u: box.u, w, h };
   }, [view, palette, lang, size]);
 
   useEffect(() => {
@@ -88,7 +101,7 @@ export function Chamber({ view, palette, lang }: { view: View; palette: Palette;
   }, [scene, palette]);
 
   return (
-    <div ref={host} className="chamber" aria-hidden>
+    <div ref={host} className="chamber" aria-hidden style={{ "--lu": `${scene?.u ?? 10}px` } as React.CSSProperties}>
       <canvas ref={canvas} />
       {scene?.lines.map((l) => (
         <i key={l.key} className={`line ${l.thick ? "line-thick" : ""}`} style={{ width: l.length, transform: `translate(${l.x}px, ${l.y}px) rotate(${l.angle}rad)` }} />

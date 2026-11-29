@@ -10,7 +10,8 @@ export type Target = { x: number; y: number; r: number; c: RGB; heat: number };
 export type Label = { key: string; text: string; x: number; y: number; align: "left" | "center" | "right"; strong?: boolean; small?: boolean; big?: boolean; width?: number };
 export type Line = { key: string; x: number; y: number; length: number; angle: number; thick?: boolean };
 export type Scene = { dots: Target[]; late?: { at: number; dots: Target[] }; labels: Label[]; lines: Line[]; wave?: { x: number; y: number; r: number } };
-export type Box = { x: number; y: number; w: number; h: number; u: number };
+/** left and right: how far the labels may spread around the box. u: one unit of label text (a label is 1.4u high). */
+export type Box = { x: number; y: number; w: number; h: number; u: number; left: number; right: number };
 export type Palette = { dot: string; hot: string; cool: string };
 
 const rgb = (h: string): RGB => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)) as RGB;
@@ -64,9 +65,13 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
   const lines: Line[] = [];
 
   /* ------------------------------------------------ hemicycle views */
-  const hemi = (groups: number, gap: number, lift: (g: number) => number = () => 0) => {
-    const R = Math.min(box.w / 2, box.h * 0.86);
-    const cx = box.x + box.w / 2, cy = box.y + box.h / 2 + R / 2;
+  const wide = (text: string, size = 1.2) => text.length * 0.56 * size * u; // estimated width of a label
+  const hemi = (groups: number, gap: number, lift: (g: number) => number = () => 0, room: { side?: number; above?: number; below?: number; grow?: number } = {}) => {
+    const { side = 0, above = 0, below = 0, grow = 1 } = room;
+    const cx = box.x + box.w / 2;
+    const reach = Math.min(cx - box.left, box.right - cx) - side;
+    const R = Math.min(box.w / 2, reach / (side ? 1.09 : 1), ((box.h - above - below) * 0.94) / grow);
+    const cy = box.y + above + R * grow + (box.h - above - below - R * grow) / 2;
     const at = (f: number, r: number) => {
       const g = Math.min(groups - 1, Math.floor(f * groups));
       const a = Math.PI - (f * (Math.PI - gap * (groups - 1)) + g * gap);
@@ -80,7 +85,7 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
   const nearTop = (g: number, n: number) => Math.abs((g + 0.5) / n - 0.5) < 0.15;
 
   if (view === "chamber" || view === "register" || view === "valence") {
-    const h = hemi(1, 0);
+    const h = hemi(1, 0, undefined, view === "valence" ? { below: 6.4 * u } : {});
     const make = (c: (k: number) => RGB, heat: (k: number) => number): Target[] =>
       people.map((p, k) => ({ ...h.at(p.f, p.r), r: h.R * 0.0185, c: c(k), heat: heat(k) }));
     if (view === "chamber") return { dots: make(() => dot, () => 0), labels, lines, wave: { x: h.cx, y: h.cy, r: h.R } };
@@ -99,18 +104,19 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
 
   if (view === "topics" || view === "parliaments" || view === "rising") {
     const groups = view === "parliaments" ? parliaments.length : topics.length;
-    const narrow = { ...box, x: box.x + box.w * (view === "topics" ? 0.14 : 0.11), w: box.w * (view === "topics" ? 0.72 : 0.78) };
-    const keep = { ...box };
-    Object.assign(box, narrow);
-    const h = hemi(groups, view === "parliaments" ? 0.07 : 0.035, (g) => (view === "rising" && topics[sectorTopics[g]].rising ? 0.13 : 0));
-    Object.assign(box, keep);
+    const name = (g: number) => (view === "parliaments" ? parliaments[g][lang] : topics[sectorTopics[g]].name[lang] + star);
+    // Long names break at spaces, so the longest word decides how much room the sides need
+    const longest = Math.max(...Array.from({ length: groups }, (_, g) => Math.max(...name(g).split(" ").map((x) => wide(x)))));
+    const h =
+      view === "rising"
+        ? hemi(groups, 0.035, (g) => (topics[sectorTopics[g]].rising ? 0.13 : 0), { above: 4 * u, grow: 1.22 })
+        : hemi(groups, view === "parliaments" ? 0.07 : 0.035, undefined, { side: longest, above: 4.5 * u, grow: 1.05 });
+    const limit = Math.max(longest, 9 * u);
     for (let g = 0; g < groups; g++) {
       const up = view === "rising" && topics[sectorTopics[g]].rising;
       if (view === "rising" && !up) continue;
       const p = h.outer(g, up ? 1.09 : 1.07);
-      const text = view === "parliaments" ? parliaments[g][lang] : topics[sectorTopics[g]].name[lang] + star;
-      if (view === "topics" && !figuresAreSimulated && !text) continue;
-      labels.push({ key: `s${g}`, text, x: p.x, y: p.y - (up ? 2.4 : nearTop(g, groups) ? 1.6 : 0.4) * u, align: up ? "center" : ring(g, groups), strong: up, small: !up, width: up ? undefined : 9 * u });
+      labels.push({ key: `s${g}`, text: name(g), x: p.x, y: p.y - (up ? 2.4 : nearTop(g, groups) ? 1.6 : 0.4) * u, align: up ? "center" : ring(g, groups), strong: up, small: !up, width: up ? undefined : limit });
     }
     return {
       dots: people.map((p, k) => ({ ...h.at(p.f, p.r), r: h.R * (view === "rising" && isHot(k) ? 0.0215 : 0.0185), c: view === "rising" && isHot(k) ? hot : dot, heat: view === "rising" && isHot(k) ? 0.55 : 0 })),
@@ -134,16 +140,16 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
     const place = new Array<{ b: number; s: number }>(N);
     for (const { k, v } of sorted) { const b = Math.max(0, Math.min(bins - 1, Math.floor(((v - lo) / (hi - lo)) * bins))); place[k] = { b, s: fill[b]++ }; }
     const top = Math.max(...fill);
-    const s = Math.min(box.w / bins, (box.h * 0.8) / top);
-    const x0 = box.x + (box.w - s * bins) / 2, y0 = box.y + box.h * 0.86;
+    const s = Math.min(box.w / bins, (box.h - 6 * u) / (top + 0.5));
+    const x0 = box.x + (box.w - s * bins) / 2, y0 = box.y + box.h - 6 * u - (box.h - 6 * u - s * (top + 0.5)) / 2;
     lines.push({ key: "axis", x: x0, y: y0, length: s * bins, angle: 0 });
     labels.push({ key: "calm", text: ui.calm[lang], x: x0, y: y0 + 2 * u, align: "left" }, { key: "intense", text: ui.intense[lang], x: x0 + s * bins, y: y0 + 2 * u, align: "right" });
     labels.push({ key: "ill", text: ui.illustration[lang], x: box.x + box.w / 2, y: y0 + 4.6 * u, align: "center", small: true });
     return { dots: people.map((_, k) => ({ x: x0 + (place[k].b + 0.5) * s, y: y0 - (place[k].s + 0.6) * s, r: s * 0.4, c: mix(dot, hot, Math.max(0, (place[k].b / bins - 0.45) * 1.7)), heat: 0 })), labels, lines };
   }
   if (view === "expected" || view === "excess") {
-    const S = Math.min(box.w, box.h * 0.86);
-    const x0 = box.x + (box.w - S) / 2, y0 = box.y + (box.h + S) / 2 - 2 * u;
+    const S = Math.min(box.w, box.h - 6 * u);
+    const x0 = box.x + (box.w - S) / 2, y0 = Math.min(box.y + (box.h + S) / 2 - 2 * u, box.y + box.h - 5 * u);
     const X = (v: number) => x0 + ((v - 0.2) / 0.65) * S;
     const flat = view === "excess";
     const mid = y0 - S * 0.42;
@@ -171,21 +177,22 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
   /* ------------------------------------------------ result views */
   if (view === "errors") {
     const high = 6, long = 30;
-    const s = Math.min((box.w * 0.86) / long, (box.h * 0.82) / (models.length * (high + 3.6)));
+    const s = Math.min((box.w - 7 * u) / long, (box.h - 4 * u - models.length * 2.4 * u) / (models.length * (high + 0.8)));
+    const head = Math.max(1.8 * s, 2.4 * u), rowH = head + s * (high + 0.8);
     const max = Math.max(...models.map((m) => m.error));
-    const x0 = box.x + box.w * 0.05;
-    const y0 = box.y + (box.h - s * models.length * (high + 3.6)) / 2 + 2.6 * u;
-    labels.push({ key: "axis", text: ui.errorAxis[lang], x: x0, y: y0 - 3.6 * u, align: "left", small: true });
+    const x0 = box.x;
+    const y0 = box.y + 4 * u + (box.h - 4 * u - rowH * models.length) / 2;
+    labels.push({ key: "axis", text: ui.errorAxis[lang], x: x0, y: y0 - 2.8 * u, align: "left", small: true });
     const dots: Target[] = new Array(N);
     let next = 0;
     models.forEach((m, i) => {
       const n = Math.round((m.error / max) * high * long);
-      const y = y0 + i * s * (high + 3.6);
+      const y = y0 + i * rowH;
       const ours = i === models.length - 1;
-      labels.push({ key: `m${i}`, text: m.name[lang], x: x0, y: y + 0.2 * u, align: "left", strong: false });
-      labels.push({ key: `v${i}`, text: num(m.error, 3, lang) + star, x: x0 + (Math.ceil(n / high) + 0.6) * s, y: y + s * (1.8 + high / 2), align: "left", strong: ours });
+      labels.push({ key: `m${i}`, text: m.name[lang], x: x0, y: y + head - 1.3 * u, align: "left", strong: false });
+      labels.push({ key: `v${i}`, text: num(m.error, 3, lang) + star, x: x0 + (Math.ceil(n / high) + 0.6) * s, y: y + head + (s * high) / 2, align: "left", strong: ours });
       for (let j = 0; j < n && next < N; j++, next++)
-        dots[order[next]] = { x: x0 + (Math.floor(j / high) + 0.5) * s, y: y + s * (1.8 + (j % high) + 0.5), r: s * 0.4, c: ours ? hot : dot, heat: 0 };
+        dots[order[next]] = { x: x0 + (Math.floor(j / high) + 0.5) * s, y: y + head + s * ((j % high) + 0.5), r: s * 0.4, c: ours ? hot : dot, heat: 0 };
     });
     for (; next < N; next++) dots[order[next]] = { x: x0 + rand() * 4, y: y0 + box.h * 0.4, r: 0, c: dot, heat: 0 };
     return { dots, labels, lines };
@@ -199,7 +206,7 @@ export function buildScene(view: View, box: Box, pal: Palette, lang: Lang): Scen
   const count = (v: number) => Math.round((Math.abs(v) / max) * PER_BAR);
   const cols = Math.ceil(PER_BAR / 2);
   const negCols = level ? 0 : Math.ceil(Math.max(0, ...topics.map((t) => (t.trend < 0 ? count(t.trend) : 0))) / 2) + 2;
-  const nameW = 14.5 * u, valueW = 6 * u;
+  const nameW = Math.max(...topics.map((t) => wide(t.name[lang], 1.4))) + 1.5 * u, valueW = 6 * u;
   const rowH = (box.h - 4 * u) / topics.length;
   const s = Math.min(rowH / 2.5, (box.w - nameW - valueW) / (cols + negCols));
   const zero = box.x + nameW + negCols * s;

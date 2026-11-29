@@ -40,8 +40,8 @@ export type View =
 
 export type Slide = { label: Text; title: Text; opening: View; bullets: { view: View; text: Text }[] };
 
-/** Team name, shown on the first slide. */
-export const team: Text = { en: "Team name, Hi!ckathon #7", fr: "Nom de l'équipe, Hi!ckathon #7" };
+/** Team name, shown on the first and last slides. */
+export const team: Text = { en: "Team 5, Hi!ckathon #7", fr: "Équipe 5, Hi!ckathon #7" };
 
 export const slides: Slide[] = [
   {
@@ -228,6 +228,9 @@ export const parliaments: Text[] = [
 /** Interface words. */
 export const ui = {
   start: { en: "Press → or click to begin", fr: "Appuyez sur → ou cliquez pour commencer" } as Text,
+  tap: { en: "Tap to begin", fr: "Touchez pour commencer" } as Text,
+  enterFull: { en: "Full screen", fr: "Plein écran" } as Text,
+  exitFull: { en: "Exit full screen", fr: "Quitter le plein écran" } as Text,
   simulated: { en: "* Simulated figures, to be replaced by our results", fr: "* Chiffres simulés, à remplacer par nos résultats" } as Text,
   illustration: { en: "Illustration of the method, not a result", fr: "Illustration de la méthode, pas un résultat" } as Text,
   negative: { en: "negative", fr: "négatif" } as Text,

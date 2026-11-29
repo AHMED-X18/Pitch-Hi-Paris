@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chamber } from "@/components/Chamber";
 import { figuresAreSimulated, slides, team, ui, type Lang, type View } from "@/data/pitch";
 
@@ -11,6 +11,14 @@ const MOODS = [
   { name: "red", palette: { dot: "#f0839b", hot: "#ffffff", cool: "#ffd5de" } },
 ];
 const CHARTS: View[] = ["errors", "level", "trend", "intervals", "rising", "topics"];
+
+/* Full screen. Phones that do not allow it (iPhone) simply do not get the button. */
+const onFullChange = (cb: () => void) => { document.addEventListener("fullscreenchange", cb); return () => document.removeEventListener("fullscreenchange", cb); };
+const toggleFull = () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+};
+const never = () => () => {};
 
 /** **bold** and {{simulated}} */
 function Rich({ text }: { text: string }) {
@@ -25,6 +33,9 @@ export function Pitch() {
   const [lang, setLang] = useState<Lang>("en");
   const [idle, setIdle] = useState(false);
   const [moved, setMoved] = useState(false);
+  const full = useSyncExternalStore(onFullChange, () => !!document.fullscreenElement, () => false);
+  const canFull = useSyncExternalStore(never, () => !!document.fullscreenEnabled, () => false);
+  const text = useRef<HTMLElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const slide = slides[s];
   const mood = MOODS[s % MOODS.length];
@@ -63,7 +74,7 @@ export function Pitch() {
       else if (k === "l") setLang((l) => (l === "en" ? "fr" : "en"));
       else if (k === "f" || k === "F5") {
         e.preventDefault();
-        if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
+        toggleFull();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -76,15 +87,34 @@ export function Pitch() {
     const wake = () => { setIdle(false); clearTimeout(t); t = setTimeout(() => setIdle(true), 2500); };
     wake();
     window.addEventListener("mousemove", wake);
-    return () => { clearTimeout(t); window.removeEventListener("mousemove", wake); };
+    window.addEventListener("touchstart", wake);
+    window.addEventListener("keydown", wake);
+    return () => { clearTimeout(t); window.removeEventListener("mousemove", wake); window.removeEventListener("touchstart", wake); window.removeEventListener("keydown", wake); };
   }, []);
+
+  // On small screens the text column scrolls: the current bullet is always brought into view
+  useEffect(() => {
+    const el = text.current;
+    if (!el) return;
+    const follow = () => {
+      const now = el.querySelector<HTMLElement>("li.now");
+      el.scrollTop = now ? Math.max(0, now.offsetTop + now.offsetHeight - el.clientHeight + 14) : 0;
+      edge();
+    };
+    const edge = () => { el.dataset.scrolled = String(el.scrollTop > 2); };
+    el.addEventListener("scroll", edge, { passive: true });
+    follow();
+    const ro = new ResizeObserver(follow);
+    ro.observe(el);
+    return () => { ro.disconnect(); el.removeEventListener("scroll", edge); };
+  }, [s, b, lang]);
 
   const shown = [slide.title[lang], ...slide.bullets.slice(0, b).map((x) => x.text[lang])].join(" ");
   const simulated = shown.includes("{{") || (figuresAreSimulated && CHARTS.includes(view));
 
   return (
     <main
-      className={`stage mood-${mood.name} ${idle ? "idle" : ""}`}
+      className={`stage mood-${mood.name} ${idle ? "idle" : ""} ${full ? "full" : ""}`}
       onClick={(e) => { if (!(e.target as HTMLElement).closest("button") && !window.getSelection()?.toString()) next(); }}
       onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={(e) => {
@@ -94,7 +124,7 @@ export function Pitch() {
       }}
     >
       <Chamber view={view} palette={mood.palette} lang={lang} />
-      <section key={s} className="text" aria-label={`${s + 1} / ${slides.length}`}>
+      <section key={s} ref={text} className="text" aria-label={`${s + 1} / ${slides.length}`}>
         <h1 className={`title title-${s + 1}`}><Rich text={slide.title[lang]} /></h1>
         <h2 className="label">{slide.label[lang]}</h2>
         <ul>
@@ -104,14 +134,24 @@ export function Pitch() {
         </ul>
       </section>
       <footer>
-        {s === 0 && <p><Rich text={team[lang]} /></p>}
-        {s === 0 && b === 0 && !moved && <p className="hint">{ui.start[lang]}</p>}
+        {(s === 0 || s === slides.length - 1) && <p className="team">{team[lang]}</p>}
+        {s === 0 && b === 0 && !moved && <p className="hint"><span className="with-mouse">{ui.start[lang]}</span><span className="with-touch">{ui.tap[lang]}</span></p>}
         {simulated && <p>{ui.simulated[lang]}</p>}
       </footer>
-      <div className="lang" role="group" aria-label="Language / Langue">
-        {(["en", "fr"] as const).map((l) => (
-          <button key={l} type="button" aria-pressed={lang === l} onMouseDown={(e) => e.preventDefault()} onClick={() => setLang(l)}>{l === "en" ? "English" : "Français"}</button>
-        ))}
+      <div className="tools">
+        <div role="group" aria-label="Language / Langue">
+          {(["en", "fr"] as const).map((l) => (
+            <button key={l} type="button" lang={l} aria-pressed={lang === l} onMouseDown={(e) => e.preventDefault()} onClick={() => setLang(l)}>{l === "en" ? "English" : "Français"}</button>
+          ))}
+        </div>
+        {canFull && (
+          <button type="button" className="full-button" aria-label={(full ? ui.exitFull : ui.enterFull)[lang]} title={`${(full ? ui.exitFull : ui.enterFull)[lang]} (F)`} onMouseDown={(e) => e.preventDefault()} onClick={toggleFull}>
+            <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </svg>
+            <span>{(full ? ui.exitFull : ui.enterFull)[lang]}</span>
+          </button>
+        )}
       </div>
     </main>
   );

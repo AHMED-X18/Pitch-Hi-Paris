@@ -21,7 +21,7 @@ npm run build && npm start     # present / présenter (no internet needed / sans
 | ← Backspace Page up | back / retour |
 | ↓ ↑ | next, previous slide / diapo suivante, précédente |
 | Home, End | first, last slide / première, dernière diapo |
-| F or F5 | full screen / plein écran |
+| F, F5, or the button / ou le bouton | full screen / plein écran |
 | L | English / Français |
 
 On a phone, tap or swipe. `#/3` opens slide 3, `#/3.2` opens it at its second bullet.
