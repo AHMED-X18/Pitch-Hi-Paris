@@ -29,13 +29,13 @@ On a phone, tap or swipe. `#/3` opens slide 3, `#/3.3` opens the map of themes b
 
 ## Content / Contenu
 
-Every result comes from the Team 5 paper and White Book (version 6, 29 November 2026). Nothing is simulated.
+Every result comes from the Team 5 paper and White Book (team report, 29 November 2026, 14:20). Nothing is simulated.
 Figures 1 and 2 were read from the vector PDF. If the paper changes, update:
 
 1. **`src/data/figures.ts`**: the numbers behind the charts.
 2. **`src/data/pitch.ts`**: the texts, in both languages.
 
-Drawings labelled "Illustration, not a result" explain the method and carry no data.
+The drawings of slides 1 and 2 (stakes, question, estimate, measure, level and breadth, duration) and the openings of slides 1 and 4 explain the method and carry no data.
 The paper measures a lexical signal close to anger: never write that anger itself was measured.
 
 ## Files / Fichiers

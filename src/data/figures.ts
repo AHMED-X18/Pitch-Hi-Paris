@@ -1,6 +1,6 @@
 /**
  * THE NUMBERS BEHIND THE ANIMATION · LES NOMBRES DERRIÈRE L'ANIMATION
- * Source: Team 5 scientific paper (version 6, 29 November 2026). Figures 1 and 2 were read from the vector PDF.
+ * Source: Team 5 scientific paper (team report, 29 November 2026, 14:20). Figures 1 and 2 were read from the vector PDF.
  * If the paper changes, change these values too.
  */
 import type { Text } from "@/data/pitch";
@@ -33,9 +33,9 @@ export const themes: { name: Text; full: Text; cells: string }[] = [
   { name: name("Digital, AI", "Numérique, IA"), full: name("Digital, AI and information", "Numérique, IA et information"), cells: "..........0000.1111" },
 ];
 
-/** Figure 1: leaderboard score (concordance, CCC) of the successive versions. null: not evaluated. */
-export const valence: (number | null)[] = [0.27, 0.43, 0.48, null, 0.48, 0.52];
-export const arousal: (number | null)[] = [0.13, 0.42, 0.39, 0.62, 0.61, 0.66];
+/** Figure 1: intermediate leaderboard score (concordance, CCC), six milestones. null: not evaluated. */
+export const valence: (number | null)[] = [0.27, 0.33, 0.48, 0.52, 0.54, 0.61];
+export const arousal: (number | null)[] = [0.13, 0.33, 0.61, 0.66, 0.69, 0.75];
 
 /** Table 1, resampling: share of the 500 resamplings that find a close start, and the share required. */
 export const resamplings = { total: 500, found: 0.068, required: 0.8 };

@@ -45,6 +45,7 @@ sup { font-size: 0.75em; line-height: 0; vertical-align: 0.25em; font-weight: 60
 footer { position: absolute; left: calc(max(5 * var(--u), 5vw) + var(--sl)); right: calc(5 * var(--u) + var(--sr)); bottom: calc(1.8 * var(--u) + var(--sb)); display: flex; align-items: baseline; gap: calc(2.5 * var(--u)); font-size: calc(1.15 * var(--u)); color: var(--soft); }
 .team { font-size: calc(1.4 * var(--u)); font-weight: 700; color: var(--ink); white-space: nowrap; }
 footer p { min-width: 0; }
+.page { margin-left: auto; padding-left: 1em; flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hint { color: var(--ink); animation: appear 0.8s 1.6s both; }
 .with-touch { display: none; }
 @media (pointer: coarse) { .with-mouse { display: none; } .with-touch { display: inline; } }
@@ -71,12 +72,10 @@ svg.visual { width: calc(45vw - var(--sr)); height: calc(100% - max(56px, 5.4 * 
 .draw { stroke-dasharray: 1; animation: draw 0.9s ease-in-out both; }
 .draw.slow { animation-duration: 1.4s; }
 .stamp { transform-box: fill-box; transform-origin: center; animation: stamp 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
-.wave { animation: wave 5.2s ease-in-out infinite; }
 @keyframes pop { from { opacity: 0; transform: scale(0.3); } }
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes stamp { from { opacity: 0; transform: scale(1.7); } }
-@keyframes wave { 0%, 24%, 100% { fill: var(--dot); } 10% { fill: var(--hot); } }
 
 /* Stacked (phones and tablets held upright, square screens): the chamber above, the text below */
 @media (max-aspect-ratio: 1/1) {
@@ -90,6 +89,11 @@ svg.visual { width: calc(45vw - var(--sr)); height: calc(100% - max(56px, 5.4 * 
   .full-button span { display: none; }
   .tools .full-button { padding: 0 0.7em; }
   svg.visual { left: 4vw; width: 92vw; top: calc(max(50px, 5.4 * var(--u)) + var(--st)); height: calc(47% - max(50px, 5.4 * var(--u)) - 6px); }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  footer { padding-right: 4.5em; }
+  .page { position: absolute; right: 0; bottom: 0; }
 }
 
 /* Short (phones held sideways): two columns, tighter text */

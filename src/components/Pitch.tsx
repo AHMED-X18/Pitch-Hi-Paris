@@ -103,6 +103,9 @@ export function Pitch() {
     return () => { ro.disconnect(); el.removeEventListener("scroll", edge); };
   }, [s, b, lang]);
 
+  // Every step counts as a page: opening, then one per bullet
+  const page = slides.slice(0, s).reduce((n, x) => n + x.bullets.length + 1, 0) + b + 1;
+  const pages = slides.reduce((n, x) => n + x.bullets.length + 1, 0);
   const source = b > 0 ? slide.bullets[b - 1].source?.[lang] : undefined;
   return (
     <main
@@ -129,6 +132,7 @@ export function Pitch() {
         {(s === 0 || s === slides.length - 1) && <p className="team">{team[lang]}</p>}
         {s === 0 && b === 0 && !moved && <p className="hint"><span className="with-mouse">{ui.start[lang]}</span><span className="with-touch">{ui.tap[lang]}</span></p>}
         {source && <p>Source{lang === "fr" ? " : " : ": "}{source}</p>}
+        <p className="page">{page} / {pages}</p>
       </footer>
       <div className="tools">
         <div role="group" aria-label="Language / Langue">

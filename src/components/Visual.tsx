@@ -19,20 +19,39 @@ type TextProps = { x: number; y: number; children: React.ReactNode; size?: numbe
 function T({ x, y, children, size = 22, bold, at = "middle", tone = "ink", delay }: TextProps) {
   return <text x={x} y={y} fontSize={size} fontWeight={bold ? 750 : 500} textAnchor={at} fill={`var(--${tone})`} className={delay === undefined ? undefined : "fade"} style={delay === undefined ? undefined : wait(delay)}>{children}</text>;
 }
-const Note = ({ lang }: P) => <T x={W / 2} y={H - 8} size={18} tone="soft">{pick(lang)("Illustration, not a result", "Illustration, pas un résultat")}</T>;
 
 /* ------------------------------------------------------------------ slide 1 */
 
-function Opening() {
-  const rows = [0, 1, 2, 3, 4, 5, 6, 7];
+/** The scene on the cover of the team report: one speaker, other debates, the whole chamber. */
+function Opening({ lang }: P) {
+  const t = pick(lang);
+  const scenes: [string, string, number[]][] = [
+    [t("One member", "Un député"), t("flares up on a topic", "s'emporte sur un sujet"), [4]],
+    [t("Anger reaches", "La colère gagne"), t("other debates", "d'autres débats"), [2, 3, 5, 6]],
+    [t("Whole chamber,", "Tout l'hémicycle,"), t("and it lasts", "et ça dure"), [0, 1, 2, 3, 4, 5, 6, 7, 8]],
+  ];
   return (
     <g>
-      {rows.map((k) => {
-        const r = 120 + k * 26, n = Math.round(r / 8.4);
-        return Array.from({ length: n }, (_, j) => {
-          const f = (j + 0.5) / n, a = Math.PI * (1 - f);
-          return <circle key={`${k}-${j}`} cx={(W / 2 + Math.cos(a) * r).toFixed(1)} cy={(395 - Math.sin(a) * r).toFixed(1)} r={7.6} fill="var(--dot)" className="wave" style={wait(Number((f * 2.6).toFixed(2)))} />;
-        });
+      {scenes.map(([a, b, red], q) => {
+        const cx = 106 + q * 214;
+        return (
+          <g key={q} className="fade" style={wait(0.2 + q * 1.1)}>
+            {Array.from({ length: 9 }, (_, k) => {
+              const f = Math.PI * (1 - k / 8), x = (cx + Math.cos(f) * 84).toFixed(1), y = (262 - Math.sin(f) * 112).toFixed(1);
+              const on = red.includes(k);
+              return (
+                <g key={k} transform={`translate(${x} ${y})`} fill={on ? "var(--hot)" : "var(--dot)"} opacity={on ? 1 : 0.55}>
+                  <circle cy={-12} r={8} />
+                  <path d="M-12 14 V8 A12 10 0 0 1 12 8 V14 Z" />
+                </g>
+              );
+            })}
+            <rect x={cx - 22} y={258} width={44} height={18} rx={3} fill="var(--faint)" />
+            <T x={cx} y={326} size={22} bold>{a}</T>
+            <T x={cx} y={354} size={20} tone={q === 2 ? "hot" : "ink"}>{b}</T>
+            {q < 2 && <path d={`M${cx + 98} 318 h14 m-6 -6 l6 6 l-6 6`} fill="none" stroke="var(--soft)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
+          </g>
+        );
       })}
     </g>
   );
@@ -84,7 +103,6 @@ function Stakes({ lang }: P) {
         );
       })}
       <T x={28} y={88} at="start" size={20} tone="soft">{t("one row = one topic, one column = one period", "une ligne = un sujet, une colonne = une période")}</T>
-      <Note lang={lang} />
     </g>
   );
 }
@@ -105,15 +123,14 @@ function Question({ lang }: P) {
       <line x1={x0 + cut * s - 3} x2={x0 + cut * s - 3} y1={58} y2={y0 + rows * s + 4} stroke="var(--ink)" strokeWidth={3} strokeDasharray="7 6" className="fade" style={wait(1.5)} />
       <T x={x0 + cut * s - 3} y={46} size={40} bold delay={1.5}>{t("When?", "Quand ?")}</T>
       <T x={x0 + (cut * s) / 2} y={y0 + rows * s + 34} bold delay={0.6}>{t("tied to one topic", "attachée à un sujet")}</T>
-      <T x={x0 + cut * s * 1.5} y={y0 + rows * s + 34} bold delay={2.6}>{t("a lasting climate", "un climat durable")}</T>
-      <Note lang={lang} />
+      <T x={x0 + cut * s * 1.5} y={y0 + rows * s + 34} bold delay={2.6}>{t("a lasting climate?", "un climat durable ?")}</T>
     </g>
   );
 }
 
 function Material({ lang }: P) {
   const t = pick(lang);
-  const cards = [[t("National Assembly", "Assemblée nationale"), "France"], [t("Senate", "Sénat"), "France"], [t("House of Commons", "Chambre des communes"), t("United Kingdom", "Royaume-Uni")], [t("Congress", "Congrès"), t("United States", "États-Unis")]];
+  const cards = [[t("National Assembly", "Assemblée nationale"), "France"], [t("Senate", "Sénat"), "France"], [t("House of Commons", "Communes"), t("United Kingdom", "Royaume-Uni")], [t("Congress", "Congrès"), t("United States", "États-Unis")]];
   return (
     <g>
       <T x={W / 2} y={92} size={84} bold tone="hot">{t("372,812", "372 812")}</T>
@@ -154,7 +171,7 @@ function Overview({ lang }: P) {
 
 function Estimate({ lang }: P) {
   const t = pick(lang);
-  const inputs = [t("word list (NRC)", "lexique (NRC)"), t("rules (VADER)", "règles (VADER)"), t("emphasis, “!”", "emphase, « ! »"), t("simple model", "modèle simple")];
+  const inputs = [t("word list (NRC)", "lexique (NRC)"), t("rules (VADER)", "règles (VADER)"), t("emphasis, “!”", "emphase, « ! »"), t("trained models", "modèles appris")];
   return (
     <g>
       {inputs.map((a, k) => {
@@ -178,12 +195,11 @@ function Estimate({ lang }: P) {
         <g key={k} className="fade" style={wait(1.9 + k * 0.3)}>
           <T x={452} y={Number(y) - 10} at="start" size={26} bold>{a}</T>
           <rect x={452} y={Number(y) + 6} width={180} height={18} rx={9} fill="var(--faint)" />
-          <rect x={452} y={Number(y) + 6} width={k ? 130 : 62} height={18} rx={9} fill="var(--hot)" className="grow" style={wait(2.2 + k * 0.3)} />
+          <rect x={452} y={Number(y) + 6} width={90} height={18} rx={9} fill="var(--hot)" className="grow" style={wait(2.2 + k * 0.3)} />
           <T x={452} y={Number(y) + 54} at="start" size={18} tone="soft">{b}</T>
           <T x={632} y={Number(y) + 54} at="end" size={18} tone="soft">{c}</T>
         </g>
       ))}
-      <Note lang={lang} />
     </g>
   );
 }
@@ -216,10 +232,9 @@ function Measure({ lang }: P) {
         <line x1={24} x2={50} y1={326} y2={326} stroke="var(--dot)" strokeWidth={6} /><T x={64} y={334} at="start" size={25}>{t("all words known to NRC: 5", "mots connus de NRC : 5")}</T>
       </g>
       <g className="fade" style={wait(2.6)}>
-        <T x={24} y={416} at="start" size={30} bold>{t("Index of this text:", "Indice de ce texte :")}</T>
+        <T x={24} y={416} at="start" size={30} bold>{t("Index of this example:", "Indice de cet exemple :")}</T>
         <T x={W - 24} y={422} at="end" size={56} bold tone="hot">{t("2 of 5", "2 sur 5")}</T>
       </g>
-      <Note lang={lang} />
     </g>
   );
 }
@@ -253,7 +268,6 @@ function LevelBreadth({ lang }: P) {
         <rect x={120} y={394} width={400} height={54} rx={27} fill="var(--ink)" />
         <T x={320} y={430} size={26} bold tone="bg">{t("= abnormal half-year", "= semestre anormal")}</T>
       </g>
-      <T x={W / 2} y={H - 8} size={18} tone="soft">{t("Illustration, not a result", "Illustration, pas un résultat")}</T>
     </g>
   );
 }
@@ -281,7 +295,6 @@ function Duration({ lang }: P) {
           <T x={167 + (k % 2) * 306} y={326 + Math.floor(k / 2) * 84} size={26} bold>{a}</T>
         </g>
       ))}
-      <Note lang={lang} />
     </g>
   );
 }
@@ -309,7 +322,7 @@ function KeyNumbers({ lang }: P) {
 }
 
 function Scores({ lang }: P) {
-  const t = pick(lang), X = (j: number) => 70 + j * 102, Y = (v: number) => 390 - v * 480;
+  const t = pick(lang), X = (j: number) => 70 + j * 102, Y = (v: number) => 390 - v * 420;
   const line = (s: (number | null)[]) => s.map((v, j) => ({ v, j })).filter((p): p is { v: number; j: number } => p.v !== null);
   const draw = (s: (number | null)[], color: string, delay: number, name: string, up: boolean) => {
     const p = line(s), last = p[p.length - 1];
@@ -322,14 +335,14 @@ function Scores({ lang }: P) {
         {p.map((q) => <circle key={q.j} cx={X(q.j)} cy={Y(q.v)} r={8} fill={color} className="pop" style={wait(delay + q.j * 0.25)} />)}
         <T x={X(0) + (up ? 0 : 0)} y={Y(p[0].v) + (up ? -18 : 36)} size={26} bold>{num(p[0].v, 2, lang)}</T>
         <T x={X(5) + 4} y={Y(last.v) + (up ? 40 : -20)} size={30} bold delay={delay + 1.4}>{num(last.v, 2, lang)}</T>
-        <T x={X(3)} y={up ? Y(0.48) + 44 : Y(0.62) - 22} size={25} bold delay={delay + 0.8}>{name}</T>
+        <T x={X(3)} y={up ? Y(0.52) + 42 : Y(0.66) - 22} size={25} bold delay={delay + 0.8}>{name}</T>
       </g>
     );
   };
   return (
     <g>
-      <T x={16} y={30} at="start" size={21} tone="soft">{t("Leaderboard score (1 = perfect agreement)", "Score au classement (1 = accord parfait)")}</T>
-      {[0, 0.2, 0.4, 0.6].map((v) => (
+      <T x={16} y={30} at="start" size={21} tone="soft">{t("Intermediate leaderboard (1 = perfect)", "Classement intermédiaire (1 = parfait)")}</T>
+      {[0, 0.2, 0.4, 0.6, 0.8].map((v) => (
         <g key={v}>
           <line x1={52} x2={630} y1={Y(v)} y2={Y(v)} stroke="var(--faint)" strokeWidth={3} />
           <T x={44} y={Y(v) + 7} at="end" size={20} tone="soft">{num(v, 1, lang)}</T>
@@ -337,9 +350,8 @@ function Scores({ lang }: P) {
       ))}
       {draw(valence, "var(--dot)", 0.2, t("valence", "valence"), true)}
       {draw(arousal, "var(--hot)", 0.9, t("arousal", "arousal"), false)}
-      <T x={54} y={428} at="start" size={22}>{t("word list alone", "lexique seul")}</T>
-      <T x={630} y={432} at="end" size={22}>{t("best blend", "meilleur mélange")}</T>
-      <T x={54} y={462} at="start" size={19} tone="soft">{t("dotted: valence not evaluated", "pointillés : valence non évaluée")}</T>
+      <T x={54} y={428} at="start" size={22}>{t("NRC word list alone", "lexique NRC seul")}</T>
+      <T x={630} y={432} at="end" size={22}>{t("final files", "fichiers finaux")}</T>
     </g>
   );
 }
@@ -347,9 +359,10 @@ function Scores({ lang }: P) {
 /** Figure 2 of the paper. Stage 1: the level until 2021. Stage 2: the rest, and the themes below, on the same time axis. */
 function Figure2({ lang, stage }: P & { stage: 1 | 2 }) {
   const t = pick(lang);
-  const [cell, setCell] = useState<{ i: number; j: number } | null>(null);
+  const [at, setAt] = useState<{ i: number | null; j: number } | null>(null); // i: theme, or null for a whole half-year
+  const two = stage === 2, last = two ? 18 : 13;
   const x0 = 182, cw = 23.8, X = (j: number) => x0 + (j + 0.5) * cw, Y = (v: number) => 92 - v * 112;
-  const y0 = 190, ch = 20;
+  const y0 = 172, ch = 16.6, base = 388, full = 44;
   const parts = (s: (number | null)[], from: number, to: number) => {
     const out: string[][] = [[]];
     for (let j = from; j <= to; j++) { const v = s[j]; if (v === null) { if (out[out.length - 1].length) out.push([]); } else out[out.length - 1].push(`${X(j)},${Y(v)}`); }
@@ -357,59 +370,118 @@ function Figure2({ lang, stage }: P & { stage: 1 | 2 }) {
   };
   const limits = threshold.map((v, j) => (j === 16 ? threshold[15] : v)); // held during the episode
   const half = (j: number) => `${t("H", "S")}${(j % 2) + 1} ${firstYear + Math.floor(j / 2)}`;
+  const red = (j: number) => themes.filter((x) => x.cells[j] === "1").length;
+  const known = (j: number) => themes.filter((x) => x.cells[j] !== ".").length;
+  const of = (j: number) => `${red(j)} ${t("of", "sur")} ${known(j)}`;
+  const signed = (v: number) => (v > 0 ? "+" : "") + num(v, 2, lang);
+  const colon = t(": ", " : ");
   const say = (c: string) => (c === "1" ? t("very high", "très haut") : c === "0" ? t("not very high", "pas très haut") : t("not measurable", "non mesurable"));
-  const two = stage === 2;
+  const reading = () => {
+    if (!at || at.j > last) return "";
+    if (at.i !== null) return two ? `${themes[at.i].full[lang]}, ${half(at.j)}${colon}${say(themes[at.i].cells[at.j])}` : "";
+    const v = level[at.j], l = limits[at.j];
+    if (v === null || l === null) return half(at.j) + colon + t("not measurable", "non mesurable");
+    return `${half(at.j)}${colon}${t("level", "niveau")} ${signed(v)}, ${t("threshold", "seuil")} ${num(l, 2, lang)}, ${of(at.j)} ${t("very high", "très hauts")}`;
+  };
+  const read = reading();
+  const dot = (n: number, x: number, y: number) => (
+    <g>
+      <circle cx={x} cy={y} r={10} fill="var(--ink)" />
+      <text x={x} y={y + 5} fontSize={15} fontWeight={800} textAnchor="middle" fill="var(--bg)">{n}</text>
+    </g>
+  );
+  // Facts only: values from figure 2, context from section 4.2. The paper establishes no cause.
+  const under = (j: number) => `${half(j)}${colon}${signed(level[j] ?? 0)}, ${t("below the threshold", "sous le seuil")} (${num(limits[j] ?? 0, 2, lang)})`;
+  const peaks: [number, string, string][] = [
+    [1, under(3), t(`No theme is very high: ${of(3)}.`, `Aucun thème n'est très haut : ${of(3)}.`)],
+    [2, under(10), t(`The health crisis begins: ${of(10)} themes, half, not a majority.`, `Début de la crise sanitaire : ${of(10)}, la moitié sans majorité.`)],
+    [3, under(12), t(`Only Health is very high: ${of(12)} themes.`, `Seule la Santé est très haute : ${of(12)} thèmes.`)],
+  ];
+  const key: [number | null, string][] = [
+    [4, t(`H2 2022, H1 2023: an episode, ${of(15)} then ${of(16)} in red.`, `S2 2022, S1 2023 : un épisode, ${of(15)} puis ${of(16)} en rouge.`)],
+    [null, t("It follows the June 2022 elections; no cause is isolated.", "Il suit les élections de juin 2022 ; aucune cause n'est isolée.")],
+    [5, t(`H2 2023, H1 2024: still high, but ${of(17)} then ${of(18)}.`, `S2 2023, S1 2024 : niveau haut, mais ${of(17)} puis ${of(18)}.`)],
+    [6, t("Health, 2020 and 2021: it lasts without reaching the others.", "Santé, 2020 et 2021 : elle dure sans gagner les autres sujets.")],
+  ];
   return (
     <g>
-      <rect x={x0 + episode[0] * cw} y={14} width={cw * 2} height={two ? 424 : 0} rx={6} fill="var(--hot)" opacity={two ? 0.16 : 0} className="soft-move" />
-      <T x={x0 - 12} y={58} at="end" size={21} bold>{t("Common", "Niveau")}</T>
-      <T x={x0 - 12} y={82} at="end" size={21} bold>{t("level", "commun")}</T>
+      <rect x={x0 + episode[0] * cw} y={2} width={cw * 2} height={two ? base : 0} rx={6} fill="var(--hot)" opacity={two ? 0.16 : 0} />
+      <T x={x0 - 12} y={62} at="end" size={21} bold>{t("Common", "Niveau")}</T>
+      <T x={x0 - 12} y={86} at="end" size={21} bold>{t("level", "commun")}</T>
       <line x1={x0} x2={x0 + 19 * cw} y1={Y(0)} y2={Y(0)} stroke="var(--faint)" strokeWidth={3} />
       {parts(limits, 0, 13).map((p, k) => <polyline key={k} points={p.join(" ")} fill="none" stroke="var(--ink)" strokeWidth={2.5} strokeDasharray="6 5" />)}
       {parts(level, 0, 13).map((p, k) => <polyline key={k} points={p.join(" ")} fill="none" stroke="var(--dot)" strokeWidth={4.5} strokeLinejoin="round" pathLength={1} className="draw slow" style={wait(0.2 + k * 0.7)} />)}
       {level.slice(0, 14).map((v, j) => v !== null && <circle key={j} cx={X(j)} cy={Y(v)} r={5} fill="var(--dot)" />)}
       <T x={X(0) - 8} y={Y(0.25) - 12} at="start" size={18} tone="soft">{t("threshold of the past", "seuil du passé")}</T>
+      {dot(1, X(3), Y(0.13) + 20)}
+      {dot(2, X(10), Y(0.2) - 20)}
+      {dot(3, X(12), Y(0.11) + 20)}
+      {[0, 4, 8, 14, 18].map((j) => <T key={j} x={j === 18 ? x0 + 19 * cw : x0 + j * cw + (j ? cw : 0)} y={162} at={j === 18 ? "end" : j === 0 ? "start" : "middle"} size={17} tone="soft">{firstYear + Math.floor(j / 2)}</T>)}
+
+      {!two && (
+        <g>
+          <g className="fade" style={wait(1.2)}>
+            <T x={20} y={230} at="start" size={56} bold tone="hot">{t("0 of 13", "0 sur 13")}</T>
+            <T x={246} y={224} at="start" size={24}>{t("half-years above the threshold", "semestres au-dessus du seuil")}</T>
+          </g>
+          {!read && peaks.map(([n, a, b], k) => (
+            <g key={n} className="fade" style={wait(1.6 + k * 0.5)}>
+              {dot(n, 32, 273 + k * 66)}
+              <T x={56} y={280 + k * 66} at="start" size={22} bold>{a}</T>
+              <T x={56} y={305 + k * 66} at="start" size={20}>{b}</T>
+            </g>
+          ))}
+        </g>
+      )}
+
       {two && (
         <g>
           {parts(limits, 15, 18).map((p, k) => <polyline key={k} points={p.join(" ")} fill="none" stroke="var(--ink)" strokeWidth={2.5} strokeDasharray="6 5" className="fade" style={wait(0.2)} />)}
           {parts(level, 15, 18).map((p, k) => <polyline key={k} points={p.join(" ")} fill="none" stroke="var(--hot)" strokeWidth={5} pathLength={1} className="draw" style={wait(0.4)} />)}
           {level.map((v, j) => j > 14 && v !== null && <circle key={j} cx={X(j)} cy={Y(v)} r={6.5} fill="var(--hot)" className="pop" style={wait(0.5 + (j - 15) * 0.2)} />)}
-          <T x={X(15) - 14} y={Y(0.47)} at="end" size={22} bold delay={0.6}>+{num(level[15] ?? 0, 2, lang)}</T>
-        </g>
-      )}
-      {!two && (
-        <g>
-          <T x={x0 + 7 * cw} y={300} size={84} bold tone="hot" delay={1.4}>{t("0 of 13", "0 sur 13")}</T>
-          <T x={x0 + 7 * cw} y={344} size={25} delay={1.4}>{t("half-years above the threshold", "semestres au-dessus du seuil")}</T>
-        </g>
-      )}
-      {two && (
-        <g>
+          <T x={X(15) - 14} y={Y(0.49) + 2} at="end" size={22} bold delay={0.6}>{signed(level[15] ?? 0)}</T>
+          <rect x={58} y={149} width={14} height={14} rx={3} fill="var(--hot)" />
+          <T x={80} y={162} at="start" size={16}>{t("very high", "très haut")}</T>
           {themes.map((th, i) => (
             <g key={i}>
-              <T x={x0 - 12} y={y0 + i * ch + 15} at="end" size={18}>{th.name[lang]}</T>
+              <T x={x0 - 12} y={y0 + i * ch + 13.5} at="end" size={17}>{th.name[lang]}</T>
               {Array.from(th.cells, (c, j) => (
                 <rect key={j} x={x0 + j * cw + 1.5} y={y0 + i * ch + 1.5} width={cw - 3} height={ch - 3} rx={3} fill={c === "1" ? "var(--hot)" : c === "0" ? "var(--faint)" : "none"} stroke={c === "." ? "var(--faint)" : "none"} strokeWidth={1.2} className="fade" style={wait(0.2 + j * 0.06)} />
               ))}
             </g>
           ))}
-          <g className="grid-area" onPointerLeave={(e) => { if (e.pointerType === "mouse") setCell(null); }}>
-            {themes.map((th, i) => Array.from(th.cells, (_, j) => <rect key={`${i}-${j}`} x={x0 + j * cw} y={y0 + i * ch} width={cw} height={ch} fill="transparent" onPointerEnter={() => setCell({ i, j })} onPointerDown={() => setCell({ i, j })} />))}
+          {/* Share of the measurable themes that are red, against one half */}
+          <T x={x0 - 12} y={base - 27} at="end" size={17} bold>{t("Share in red", "Part en rouge")}</T>
+          <T x={x0 - 12} y={base - 9} at="end" size={16} tone="soft">{t("line: half", "trait : moitié")}</T>
+          {Array.from({ length: 19 }, (_, j) => known(j) > 0 && (
+            <g key={j}>
+              <rect x={X(j) - 8} y={base - full} width={16} height={full} rx={3} fill="var(--faint)" />
+              <rect x={X(j) - 8} y={base - (full * red(j)) / known(j)} width={16} height={(full * red(j)) / known(j)} rx={3} fill={red(j) * 2 > known(j) ? "var(--hot)" : "var(--dot)"} className="fade" style={wait(0.4 + j * 0.06)} />
+            </g>
+          ))}
+          <line x1={x0} x2={x0 + 19 * cw} y1={base - full / 2} y2={base - full / 2} stroke="var(--ink)" strokeWidth={2} strokeDasharray="6 4" />
+          <g className="fade" style={wait(1.8)}>
+            {dot(4, x0 + 16 * cw, 13)}
+            {dot(5, x0 + 18 * cw, 13)}
+            <rect x={x0 + 10 * cw} y={y0 + 6 * ch} width={4 * cw} height={ch} rx={4} fill="none" stroke="var(--ink)" strokeWidth={2.5} />
+            {dot(6, x0 + 10 * cw - 12, y0 + 6.5 * ch)}
+            {!read && key.map(([n, a], k) => (
+              <g key={k}>
+                {n !== null && dot(n, 22, 406 + k * 21)}
+                <T x={42} y={412 + k * 21} at="start" size={17.5} bold={n === 4}>{a}</T>
+              </g>
+            ))}
           </g>
-          {cell && <rect x={x0 + cell.j * cw} y={y0 + cell.i * ch} width={cw} height={ch} rx={3} fill="none" stroke="var(--ink)" strokeWidth={2.5} pointerEvents="none" />}
-          <T x={x0 - 12} y={y0 + 10 * ch + 21} at="end" size={18} bold>{t("very high", "très hauts")}</T>
-          <T x={x0 - 12} y={y0 + 10 * ch + 42} at="end" size={18} tone="soft">{t("out of", "sur")}</T>
-          {Array.from({ length: 19 }, (_, j) => {
-            const n = themes.filter((x) => x.cells[j] === "1").length, m = themes.filter((x) => x.cells[j] !== ".").length;
-            if (!m) return null;
-            return <g key={j} className="fade" style={wait(0.3 + j * 0.06)}><T x={X(j)} y={y0 + 10 * ch + 21} size={19} bold tone={episode.includes(j) ? "hot" : "ink"}>{n}</T><T x={X(j)} y={y0 + 10 * ch + 42} size={18} tone="soft">{m}</T></g>;
-          })}
+          {at && at.j <= last && at.i !== null && <rect x={x0 + at.j * cw} y={y0 + at.i * ch} width={cw} height={ch} rx={3} fill="none" stroke="var(--ink)" strokeWidth={2.5} pointerEvents="none" />}
         </g>
       )}
-      {[0, 4, 9, 14, 18].map((j) => <T key={j} x={j === 18 ? x0 + 19 * cw : x0 + (j === 0 ? 0 : j % 2 ? j + 0 : j) * cw + (j === 0 ? 0 : 14)} y={y0 + 10 * ch + 63} at={j === 18 ? "end" : j === 0 ? "start" : "middle"} size={18} tone="soft">{firstYear + Math.floor(j / 2)}</T>)}
-      <text x={W - 4} y={H - 7} textAnchor="end" fontSize={17} fontWeight={cell ? 750 : 500} fill={cell ? "var(--ink)" : "var(--soft)"} className="readout">
-        {two ? (cell ? `${themes[cell.i].full[lang]}, ${half(cell.j)}${t(": ", " : ")}${say(themes[cell.i].cells[cell.j])}` : t("Point at a cell to read it", "Pointez une case pour la lire")) : ""}
-      </text>
+      {/* Point at the curve, a square or a bar to read it */}
+      <g className="grid-area" onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(null); }}>
+        {Array.from({ length: last + 1 }, (_, j) => <rect key={j} x={x0 + j * cw} y={2} width={cw} height={148} fill="transparent" onPointerEnter={() => setAt({ i: null, j })} onPointerDown={() => setAt({ i: null, j })} />)}
+        {two && themes.map((_, i) => Array.from({ length: 19 }, (_, j) => <rect key={`${i}-${j}`} data-cell={`${i}-${j}`} x={x0 + j * cw} y={y0 + i * ch} width={cw} height={ch} fill="transparent" onPointerEnter={() => setAt({ i, j })} onPointerDown={() => setAt({ i, j })} />))}
+        {two && Array.from({ length: 19 }, (_, j) => <rect key={`b${j}`} x={x0 + j * cw} y={base - full} width={cw} height={full} fill="transparent" onPointerEnter={() => setAt({ i: null, j })} onPointerDown={() => setAt({ i: null, j })} />)}
+      </g>
+      <text x={20} y={two ? 438 : 340} fontSize={two ? 19 : 20} fontWeight={750} fill="var(--ink)" className="readout">{read}</text>
     </g>
   );
 }
@@ -469,7 +541,6 @@ function Spike({ lang }: P) {
       <T x={560} y={342} size={30} bold delay={0.9}>{t("a spike", "un pic")}</T>
       <T x={540} y={100} size={30} bold delay={2}>{t("a climate", "un climat")}</T>
       <T x={620} y={434} at="end" tone="soft">{t("time", "temps")}</T>
-      <Note lang={lang} />
     </g>
   );
 }
@@ -477,10 +548,10 @@ function Spike({ lang }: P) {
 function Conditions({ lang }: P) {
   const t = pick(lang);
   const rows: [string, string, boolean][] = [
-    [t("Common", "Commune"), t("+0.49, threshold 0.17", "+0,49, seuil 0,17"), true],
-    [t("Broad", "Étendue"), t("5 of 8, then 5 of 9", "5 sur 8, puis 5 sur 9"), true],
-    [t("Lasting", "Durable"), t("one year, barely", "un an, tout juste"), true],
-    [t("Robust", "Robuste"), t("6.8%, for 80%", "6,8 %, pour 80 %"), false],
+    [t("Level", "Niveau"), t("+0.49, threshold 0.17", "+0,49, seuil 0,17"), true],
+    [t("Breadth", "Étendue"), t("5 of 8, then 5 of 9", "5 sur 8, puis 5 sur 9"), true],
+    [t("Duration", "Durée"), t("one year, barely", "un an, tout juste"), true],
+    [t("Robustness", "Robustesse"), t("6.8%, for 80%", "6,8 %, pour 80 %"), false],
   ];
   return (
     <g>
@@ -536,9 +607,9 @@ function Headline({ lang }: P) {
   const t = pick(lang);
   const rows: [string, string, "y" | "n" | "m"][] = [
     [t("Level", "Niveau"), t("yes, H2 2022 to H1 2024", "oui, S2 2022 à S1 2024"), "y"],
-    [t("Breadth", "Étendue"), t("two half-years, then no", "deux semestres, puis non"), "m"],
+    [t("Breadth", "Étendue"), t("yes for two half-years, then no", "oui, deux semestres, puis non"), "y"],
     [t("Duration", "Durée"), t("yes, barely", "oui, tout juste"), "y"],
-    [t("Solidity", "Solidité"), t("no", "non"), "n"],
+    [t("Robustness", "Robustesse"), t("no", "non"), "n"],
     [t("Nature: is it anger?", "Nature : est-ce de la colère ?"), t("not verified", "non vérifié"), "m"],
   ];
   return (

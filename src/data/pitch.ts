@@ -2,7 +2,7 @@
  * THE TEXTS · LES TEXTES. The numbers behind the charts are in figures.ts.
  *
  * Every text exists in English (`en`, shown first) and French (`fr`), and comes from the Team 5 paper and White Book
- * (version 6, 29 November 2026) unless its source says otherwise.
+ * (team report, 29 November 2026, 14:20) unless its source says otherwise.
  * Text in **double asterisks** is bold. Aim for 25 words per bullet.
  * Each bullet has its own drawing (`view`, in components/Visual.tsx): keep that field when you rewrite a bullet.
  *
@@ -77,8 +77,8 @@ export const slides: Slide[] = [
         view: "estimate",
         source: paper("3.1"),
         text: {
-          en: "**Step 1, estimate.** Word lists, rules, and a simple model trained on labels we make, weighted with leaderboard scores. No pretrained language model.",
-          fr: "**Étape 1, estimer.** Lexiques, règles et modèle simple appris sur nos propres étiquettes, dosés grâce au classement. Aucun modèle de langue préentraîné.",
+          en: "**Step 1, estimate.** Word lists, rules and models trained from scratch, weighted with leaderboard scores. No pretrained model, no AutoML.",
+          fr: "**Étape 1, estimer.** Lexiques, règles et modèles appris de zéro, dosés grâce au classement. Ni modèle préentraîné ni AutoML.",
         },
       },
       {
@@ -113,8 +113,8 @@ export const slides: Slide[] = [
         view: "scores",
         source: paper("4.1"),
         text: {
-          en: "**Step 1.** Leaderboard score: 0.27 to 0.52 on valence, 0.13 to 0.66 on arousal, which depends heavily on exclamation marks.",
-          fr: "**Étape 1.** Score au classement : 0,27 à 0,52 en valence, 0,13 à 0,66 en arousal, qui dépend beaucoup des points d'exclamation.",
+          en: "**Step 1.** Intermediate leaderboard: 0.27 to 0.61 on valence, 0.13 to 0.75 on arousal, a signal that comes mostly from French.",
+          fr: "**Étape 1.** Classement intermédiaire : 0,27 à 0,61 en valence, 0,13 à 0,75 en arousal, un signal qui vient surtout du français.",
         },
       },
       {
@@ -152,8 +152,8 @@ export const slides: Slide[] = [
         view: "conditions",
         source: paper("IV"),
         text: {
-          en: "**The answer.** A climate must be common, broad, lasting and robust. The first three hold for a year, not the fourth: the shift is not established.",
-          fr: "**La réponse.** Un climat est commun, étendu, durable et robuste. Les trois premiers tiennent un an, pas le quatrième : bascule non établie.",
+          en: "**The answer.** A climate needs level, breadth, duration and robustness. The first three hold for a year, not the fourth: the shift is not established.",
+          fr: "**La réponse.** Un climat exige quatre critères : niveau, étendue, durée, robustesse. Les trois premiers tiennent un an, pas le quatrième : bascule non établie.",
         },
       },
       {
